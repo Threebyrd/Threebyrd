@@ -15,7 +15,7 @@ import {
 const impactStats = [
   { value: "550+", label: "meals donated" },
   { value: "$4,000", label: "in meals given", countUp: true },
-  { value: "2", label: "large giveaways" },
+  { value: "3", label: "large giveaways" },
 ];
 
 const founders = [
@@ -123,7 +123,7 @@ export default function Home() {
               <div><p className="sectionLabel sectionLabelLight">Giving back</p><h2 className="majorHeading" id="giving-title">Meals made for Ithaca.</h2></div>
               <div className="givingStory">
                 <p>ThreeByrd is an Ithaca-born meal-prep project built around feeding our community.</p>
-                <p>With support from Cornell student organizations, we have held two major free-meal giveaways with Friendship Donations Network and Ithaca Catholic Worker House—one serving 110 meals and another planned for 200 meals.</p>
+                <p>With support from Cornell student organizations, we have held three major free-meal giveaways with Friendship Donations Network and Ithaca Catholic Worker House—including events serving 110 meals and 200 meals.</p>
               </div>
             </div>
             <div className="impactRow">{impactStats.map((stat) => <div className="impactStat" key={stat.label}>{stat.countUp ? <CountUpTotal /> : <strong>{stat.value}</strong>}<span>{stat.label}</span></div>)}</div>

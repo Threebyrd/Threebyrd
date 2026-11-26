@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
-const TARGET = 3000;
+const TARGET = 4000;
 const DURATION_MS = 1500;
 
 export default function CountUpTotal() {
@@ -44,7 +44,7 @@ export default function CountUpTotal() {
   return (
     <div ref={targetRef} className="countUpValue" aria-live="off">
       <strong aria-hidden="true">${value.toLocaleString("en-US")}</strong>
-      <span className="srOnly">$3,000</span>
+      <span className="srOnly">$4,000</span>
     </div>
   );
 }

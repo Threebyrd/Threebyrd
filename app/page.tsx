@@ -13,8 +13,8 @@ import {
 } from "./order-config";
 
 const impactStats = [
-  { value: "300+", label: "boxes donated" },
-  { value: "$3,000", label: "in meals given", countUp: true },
+  { value: "550+", label: "meals donated" },
+  { value: "$4,000", label: "in meals given", countUp: true },
   { value: "2", label: "large giveaways" },
 ];
 

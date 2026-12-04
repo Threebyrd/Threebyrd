@@ -1,25 +1,25 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { formatBusinessDateTime, getNextOrderCutoff, getDeliveryDayForCutoff } from "../order-config";
+import { formatBusinessDateTime, getDeliveryDayForCutoff } from "../order-config";
 
 type CutoffNoticeProps = {
   initialCutoffIso: string;
 };
 
 export default function CutoffNotice({ initialCutoffIso }: CutoffNoticeProps) {
-  const [cutoff, setCutoff] = useState(() => new Date(initialCutoffIso));
+  const [cutoff] = useState(() => new Date(initialCutoffIso));
+  const [closed, setClosed] = useState(false);
 
   useEffect(() => {
     const update = () => {
-      const now = new Date();
-      setCutoff((current) => now.getTime() >= current.getTime() ? getNextOrderCutoff(now) : current);
+      setClosed(Date.now() >= cutoff.getTime());
     };
 
     update();
     const timer = window.setInterval(update, 1000);
     return () => window.clearInterval(timer);
-  }, []);
+  }, [cutoff]);
 
-  return <p className="footerCutoff">Next order cutoff {formatBusinessDateTime(cutoff)} · cook + delivery {getDeliveryDayForCutoff(cutoff)}</p>;
+  return <p className="footerCutoff">{closed ? `Orders closed ${formatBusinessDateTime(cutoff)}` : `Next order cutoff ${formatBusinessDateTime(cutoff)}`} · cook + delivery {getDeliveryDayForCutoff(cutoff)}</p>;
 }

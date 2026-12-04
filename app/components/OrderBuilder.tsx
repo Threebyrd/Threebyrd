@@ -75,7 +75,14 @@ export default function OrderBuilder({ initialCutoffIso, checkoutMessage }: Orde
   const [welcomeEligible, setWelcomeEligible] = useState(true);
   const [weeklyMode, setWeeklyMode] = useState(false);
   const [weeklyCutoff, setWeeklyCutoff] = useState<string | null>(null);
+  const [orderWindowOpen, setOrderWindowOpen] = useState(() => Date.now() < Date.parse(initialCutoffIso));
   const [cartHydrated, setCartHydrated] = useState(false);
+  useEffect(() => {
+    const update = () => setOrderWindowOpen(Date.now() < Date.parse(initialCutoffIso));
+    update();
+    const timer = window.setInterval(update, 1000);
+    return () => window.clearInterval(timer);
+  }, [initialCutoffIso]);
   useEffect(() => {
     try {
       const saved = JSON.parse(window.localStorage.getItem(CART_STORAGE_KEY) ?? "null");
@@ -244,8 +251,8 @@ export default function OrderBuilder({ initialCutoffIso, checkoutMessage }: Orde
   }
 
   async function handleCheckout() {
-    if (!ORDERS_OPEN) {
-      setStatusMessage("Checkout is temporarily unavailable. Please try again later.");
+    if (!ORDERS_OPEN || !orderWindowOpen) {
+      setStatusMessage(orderWindowOpen ? "Checkout is temporarily unavailable. Please try again later." : "This week's order window closed at 5:00 PM Eastern.");
       return;
     }
 
@@ -394,10 +401,10 @@ export default function OrderBuilder({ initialCutoffIso, checkoutMessage }: Orde
                       <div className="mobileCartProgress" role="status" aria-live="polite">
                         <strong>{funnelCopy.current}</strong>
                         {funnelCopy.prompt && <span>{funnelCopy.prompt} {funnelCopy.target}</span>}
-                        {meetsMinimum && ORDERS_OPEN && (
+                        {meetsMinimum && ORDERS_OPEN && orderWindowOpen && (
                           <button type="button" onClick={scrollToSummary}>Review &amp; checkout <span aria-hidden="true">→</span></button>
                         )}
-                        {meetsMinimum && !ORDERS_OPEN && <span>Checkout is temporarily unavailable. Please try again later.</span>}
+                        {meetsMinimum && (!ORDERS_OPEN || !orderWindowOpen) && <span>{orderWindowOpen ? "Checkout is temporarily unavailable. Please try again later." : "Orders closed at 5:00 PM Eastern."}</span>}
                         {quote.totalBoxes > 0 && !meetsMinimum && <button type="button" onClick={scrollToProducts}>Keep building <span aria-hidden="true">↓</span></button>}
                       </div>
                     )}
@@ -523,8 +530,8 @@ export default function OrderBuilder({ initialCutoffIso, checkoutMessage }: Orde
               <p className="smsPolicyLinks">Read our <a href={withBasePath("/privacy")}>Privacy Policy</a> and <a href={withBasePath("/terms")}>Terms &amp; Conditions</a>. Help: <a href="mailto:luc@threebyrd.com">luc@threebyrd.com</a>.</p>
             </fieldset>
             </>}
-            <button className="checkoutButton" type="button" onClick={handleCheckout} disabled={!quote.isValid || (!weeklyMode && (!recipientNameIsValid || !deliveryEligible)) || !ORDERS_OPEN || isSubmitting}>
-              {weeklyMode ? "Continue with weekly plan" : isSubmitting ? "Opening secure checkout…" : !ORDERS_OPEN ? "Checkout temporarily unavailable" : !deliveryEligible ? "Check delivery address" : "Continue to secure checkout"}
+            <button className="checkoutButton" type="button" onClick={handleCheckout} disabled={!quote.isValid || (!weeklyMode && (!recipientNameIsValid || !deliveryEligible)) || !ORDERS_OPEN || !orderWindowOpen || isSubmitting}>
+              {weeklyMode ? "Continue with weekly plan" : isSubmitting ? "Opening secure checkout…" : !orderWindowOpen ? "Orders closed" : !ORDERS_OPEN ? "Checkout temporarily unavailable" : !deliveryEligible ? "Check delivery address" : "Continue to secure checkout"}
               <span aria-hidden="true">→</span>
             </button>
             {statusMessage && <p className="checkoutStatus hasMessage" role="alert" aria-live="polite">{statusMessage}</p>}

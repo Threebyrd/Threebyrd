@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import {
   formatBusinessDateTime,
-  getNextOrderCutoff,
   getDeliveryDayForCutoff,
 } from "../order-config";
 
@@ -40,12 +39,7 @@ export default function Countdown({ initialCutoffIso }: CountdownProps) {
   useEffect(() => {
     const update = () => {
       const now = Date.now();
-      setState((current) => {
-        if (now >= current.cutoff.getTime()) {
-          return { cutoff: getNextOrderCutoff(new Date(now)), now };
-        }
-        return { ...current, now };
-      });
+      setState((current) => ({ ...current, now }));
     };
 
     update();
@@ -56,6 +50,7 @@ export default function Countdown({ initialCutoffIso }: CountdownProps) {
   const time = getCountdownParts(state.cutoff, state.now);
   const statusLabel = "Next order cutoff";
   const delivery = getDeliveryDayForCutoff(state.cutoff);
+  const closed = state.now >= state.cutoff.getTime();
 
   return (
     <div className="summaryCountdown" aria-atomic="true" aria-live="polite">
@@ -63,7 +58,7 @@ export default function Countdown({ initialCutoffIso }: CountdownProps) {
         <div><span>Order by</span><strong>{formatBusinessDateTime(state.cutoff)}</strong></div>
         <div><span>Cook + delivery</span><strong>{delivery}</strong></div>
       </div>
-      <p className="summaryCountdownRemaining" aria-label={`${statusLabel}: ${time.days} days, ${time.hours} hours, ${time.minutes} minutes, ${time.seconds} seconds`}>Next cutoff in {pad(time.days)}d {pad(time.hours)}h {pad(time.minutes)}m</p>
+      <p className="summaryCountdownRemaining" aria-label={closed ? "Orders are closed" : `${statusLabel}: ${time.days} days, ${time.hours} hours, ${time.minutes} minutes, ${time.seconds} seconds`}>{closed ? "Orders are closed" : <>Next cutoff in {pad(time.days)}d {pad(time.hours)}h {pad(time.minutes)}m</>}</p>
     </div>
   );
 }

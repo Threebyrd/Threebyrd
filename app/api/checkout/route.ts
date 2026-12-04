@@ -1,4 +1,4 @@
-import { buildCheckoutMetadata, getDeliveryDateIso, getNextOrderCutoff, getOrderCapacityWindowKey, ORDERS_OPEN, quoteOrder, type CartItemInput } from "../../order-config";
+import { buildCheckoutMetadata, getCurrentOrderWindowCutoff, getDeliveryDateIso, getOrderCapacityWindowKey, isOrderWindowOpen, ORDERS_OPEN, quoteOrder, type CartItemInput } from "../../order-config";
 import { getOrderCapacityConfig } from "../../order-capacity-config";
 import { attachOrderCapacityReservation, releaseOrderCapacityReservation, reserveOrderCapacity } from "../../order-capacity-db";
 import { getCheckoutClientKey } from "../../checkout-client";
@@ -29,6 +29,11 @@ export async function POST(request: Request) {
     return Response.json({ error: "Checkout is temporarily unavailable. Please try again later." }, withCheckoutCors(request, { status: 503 }));
   }
 
+  const cutoff = getCurrentOrderWindowCutoff(new Date());
+  if (!isOrderWindowOpen(new Date(), cutoff)) {
+    return Response.json({ error: "This week's order window closed at 5:00 PM Eastern." }, withCheckoutCors(request, { status: 409 }));
+  }
+
   let body: CheckoutRequest;
   try {
     body = await request.json() as CheckoutRequest;
@@ -51,7 +56,6 @@ export async function POST(request: Request) {
     return Response.json({ error: quote.errors[0] ?? "Add at least three boxes to continue." }, withCheckoutCors(request, { status: 400 }));
   }
 
-  const cutoff = getNextOrderCutoff(new Date());
   let deliveryCheck;
   try {
     deliveryCheck = await checkDeliveryEligibility(body.deliveryAddress);

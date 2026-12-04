@@ -1,4 +1,4 @@
-import { getNextOrderCutoff, getOrderCapacityWindowKey, ORDERS_OPEN } from "../../order-config";
+import { getCurrentOrderWindowCutoff, getOrderCapacityWindowKey, isOrderWindowOpen, ORDERS_OPEN } from "../../order-config";
 import { getOrderCapacityConfig } from "../../order-capacity-config";
 import { formatOrderCapacityMessage, type OrderCapacityAvailability } from "../../capacity";
 import { getOrderCapacityAvailability } from "../../order-capacity-db";
@@ -11,11 +11,11 @@ export async function GET(request: Request) {
   }
 
   try {
-    const cutoff = getNextOrderCutoff();
+    const cutoff = getCurrentOrderWindowCutoff();
     const capacityConfig = getOrderCapacityConfig(getOrderCapacityWindowKey(cutoff));
     const counts = await getOrderCapacityAvailability(await getCapacityDatabase(), capacityConfig);
     const environmentOrdersOpen = process.env.ORDERS_OPEN?.trim().toLowerCase() !== "false";
-    const ordersOpen = ORDERS_OPEN && environmentOrdersOpen;
+    const ordersOpen = ORDERS_OPEN && environmentOrdersOpen && isOrderWindowOpen(new Date(), cutoff);
     const availability: OrderCapacityAvailability = {
       enabled: capacityConfig.limit !== null,
       limit: capacityConfig.limit,

@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
-import { getNextOrderCutoff } from "../app/order-config.ts";
+import { getCurrentOrderWindowCutoff, isOrderWindowOpen } from "../app/order-config.ts";
 
-test("checkout keeps accepting carts on both sides of the fulfillment cutoff", () => {
+test("the configured order window closes exactly at the cutoff", () => {
   const previous = process.env.THREEBYRD_CUTOFF_OVERRIDE;
   process.env.THREEBYRD_CUTOFF_OVERRIDE = "2026-10-17T15:00:00";
   try {
@@ -19,16 +19,8 @@ test("checkout keeps accepting carts on both sides of the fulfillment cutoff", (
     ];
 
     assert.deepEqual(
-      moments.map((now) => getNextOrderCutoff(now).toISOString()),
-      [
-        cutoff.toISOString(),
-        cutoff.toISOString(),
-        cutoff.toISOString(),
-        cutoff.toISOString(),
-        "2026-10-23T19:00:00.000Z",
-        "2026-10-23T19:00:00.000Z",
-        "2026-10-23T19:00:00.000Z",
-      ],
+      moments.map((now) => ({ cutoff: getCurrentOrderWindowCutoff(now).toISOString(), open: isOrderWindowOpen(now, cutoff) })),
+      moments.map((_, index) => ({ cutoff: cutoff.toISOString(), open: index < 4 })),
     );
   } finally {
     if (previous === undefined) delete process.env.THREEBYRD_CUTOFF_OVERRIDE;
@@ -36,11 +28,11 @@ test("checkout keeps accepting carts on both sides of the fulfillment cutoff", (
   }
 });
 
-test("checkout route has no wall-clock cutoff or thirty-minute shutdown guard", async () => {
+test("checkout route enforces the exact wall-clock cutoff without closing early", async () => {
   const source = await readFile(new URL("../app/api/checkout/route.ts", import.meta.url), "utf8");
-  assert.doesNotMatch(source, /secondsUntilCutoff|30 \* 60|order window has closed|closing soon|Checkout must be started/);
-  assert.doesNotMatch(source, /Date\.now\(\)\s*>=\s*cutoff\.getTime\(\)/);
-  assert.match(source, /const cutoff = getNextOrderCutoff\(new Date\(\)\);/);
+  assert.doesNotMatch(source, /secondsUntilCutoff|30 \* 60|closing soon|Checkout must be started/);
+  assert.match(source, /const cutoff = getCurrentOrderWindowCutoff\(new Date\(\)\);/);
+  assert.match(source, /if \(!isOrderWindowOpen\(new Date\(\), cutoff\)\)/);
 });
 
 test("webhook route does not reject paid sessions because the wall clock passed cutoff", async () => {

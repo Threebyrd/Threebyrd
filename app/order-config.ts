@@ -15,7 +15,7 @@ export function weeklyMinimumPromotionEnabled(): boolean {
     || process.env.WEEKLY_MINIMUM_PROMOTION === "true"
     || globalThis.__THREEBYRD_WEEKLY_MINIMUM_PROMOTION === true;
 }
-export const DEFAULT_CUTOFF_OVERRIDE = "2026-12-04T15:00:00";
+export const DEFAULT_CUTOFF_OVERRIDE = "2026-12-04T17:00:00";
 export const ORDERS_OPEN = true;
 
 export type ProductId = "little-chicken" | "big-chicken" | "little-beef" | "big-beef" | "chicken-cup" | "beef-cup";
@@ -584,6 +584,14 @@ function configuredCutoffOverride(): Date | null {
   }
 
   return businessWallTimeToDate(process.env.THREEBYRD_CUTOFF_OVERRIDE ?? process.env.NEXT_PUBLIC_THREEBYRD_CUTOFF_OVERRIDE ?? DEFAULT_CUTOFF_OVERRIDE);
+}
+
+export function getCurrentOrderWindowCutoff(now = new Date()): Date {
+  return configuredCutoffOverride() ?? getNextFridayCutoffAfter(now);
+}
+
+export function isOrderWindowOpen(now = new Date(), cutoff = getCurrentOrderWindowCutoff(now)): boolean {
+  return now.getTime() < cutoff.getTime();
 }
 
 export function isCutoffOverrideActive(now = new Date()): boolean {

@@ -7,7 +7,7 @@ declare global {
 export const BUSINESS_TIME_ZONE = "America/New_York";
 export const MINIMUM_BOXES = 3;
 // Sandbox-first promotion. Leave disabled in production until reviewed.
-export const WEEKLY_MINIMUM_PROMOTION = process.env.NEXT_PUBLIC_WEEKLY_MINIMUM_PROMOTION === "true";
+export const WEEKLY_MINIMUM_PROMOTION = false;
 export const PROMOTIONAL_MINIMUM_COPY = "1 box or 2 cups — this week only";
 
 export function weeklyMinimumPromotionEnabled(): boolean {
@@ -16,7 +16,7 @@ export function weeklyMinimumPromotionEnabled(): boolean {
     || globalThis.__THREEBYRD_WEEKLY_MINIMUM_PROMOTION === true;
 }
 export const DEFAULT_CUTOFF_OVERRIDE = "2026-12-04T17:00:00";
-export const ORDERS_OPEN = true;
+export const ORDERS_OPEN = false;
 
 export type ProductId = "little-chicken" | "big-chicken" | "little-beef" | "big-beef" | "chicken-cup" | "beef-cup";
 

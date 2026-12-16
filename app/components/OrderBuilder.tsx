@@ -252,7 +252,7 @@ export default function OrderBuilder({ initialCutoffIso, checkoutMessage }: Orde
 
   async function handleCheckout() {
     if (!ORDERS_OPEN || !orderWindowOpen) {
-      setStatusMessage(orderWindowOpen ? "Checkout is temporarily unavailable. Please try again later." : "This week's order window closed at 5:00 PM Eastern.");
+      setStatusMessage(!ORDERS_OPEN ? "Orders are currently paused. Please check back soon." : "This week's order window closed at 5:00 PM Eastern.");
       return;
     }
 
@@ -322,6 +322,13 @@ export default function OrderBuilder({ initialCutoffIso, checkoutMessage }: Orde
             <h2 className="majorHeading" id="order-title">Pick your<br /><em>meals.</em></h2>
           </div>
         </div>
+
+        {!ORDERS_OPEN && (
+          <div className="orderPauseNotice" role="status">
+            <strong>Orders are currently paused.</strong>
+            <span>You can still browse the menu. Check back soon for the next order window.</span>
+          </div>
+        )}
 
         <div className="orderFunnel" aria-label="Pricing milestones">
           <div className="orderFunnelHeader">
@@ -404,7 +411,7 @@ export default function OrderBuilder({ initialCutoffIso, checkoutMessage }: Orde
                         {meetsMinimum && ORDERS_OPEN && orderWindowOpen && (
                           <button type="button" onClick={scrollToSummary}>Review &amp; checkout <span aria-hidden="true">→</span></button>
                         )}
-                        {meetsMinimum && (!ORDERS_OPEN || !orderWindowOpen) && <span>{orderWindowOpen ? "Checkout is temporarily unavailable. Please try again later." : "Orders closed at 5:00 PM Eastern."}</span>}
+                        {meetsMinimum && (!ORDERS_OPEN || !orderWindowOpen) && <span>{!ORDERS_OPEN ? "Orders are currently paused. Check back soon." : "Orders closed at 5:00 PM Eastern."}</span>}
                         {quote.totalBoxes > 0 && !meetsMinimum && <button type="button" onClick={scrollToProducts}>Keep building <span aria-hidden="true">↓</span></button>}
                       </div>
                     )}
@@ -531,7 +538,7 @@ export default function OrderBuilder({ initialCutoffIso, checkoutMessage }: Orde
             </fieldset>
             </>}
             <button className="checkoutButton" type="button" onClick={handleCheckout} disabled={!quote.isValid || (!weeklyMode && (!recipientNameIsValid || !deliveryEligible)) || !ORDERS_OPEN || !orderWindowOpen || isSubmitting}>
-              {weeklyMode ? "Continue with weekly plan" : isSubmitting ? "Opening secure checkout…" : !orderWindowOpen ? "Orders closed" : !ORDERS_OPEN ? "Checkout temporarily unavailable" : !deliveryEligible ? "Check delivery address" : "Continue to secure checkout"}
+              {!ORDERS_OPEN ? "Orders currently paused" : weeklyMode ? "Continue with weekly plan" : isSubmitting ? "Opening secure checkout…" : !orderWindowOpen ? "Orders closed" : !deliveryEligible ? "Check delivery address" : "Continue to secure checkout"}
               <span aria-hidden="true">→</span>
             </button>
             {statusMessage && <p className="checkoutStatus hasMessage" role="alert" aria-live="polite">{statusMessage}</p>}

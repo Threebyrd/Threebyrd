@@ -254,6 +254,9 @@ h1, h2, h3 { text-wrap: balance; }
 .orderPage .orderSection { border-top: var(--border-ui); margin-top: 1.2rem; }
 .orderIntro { display: block; }
 .orderIntro h2 { font-size: clamp(3.5rem, 5.8vw, 5.8rem); }
+.orderPauseNotice { align-items: baseline; background: var(--tb-red); border: var(--border-major); box-shadow: var(--shadow-hard); color: var(--tb-paper); display: flex; flex-wrap: wrap; gap: 0.35rem 1rem; margin-top: 1.5rem; max-width: 760px; padding: 0.9rem 1rem; }
+.orderPauseNotice strong { font-family: var(--font-display); font-size: 1.35rem; font-weight: 400; line-height: 1; text-transform: uppercase; }
+.orderPauseNotice span { font-size: 0.82rem; font-weight: 750; }
 .fallBreakNotice { background: var(--tb-gold-soft); border: var(--border-major); box-shadow: var(--shadow-hard); color: var(--tb-red); display: grid; gap: 0.35rem; margin-top: 1.3rem; max-width: 620px; padding: 0.9rem 1rem; }
 .fallBreakNoticeLabel { font-size: 0.62rem; font-weight: 950; letter-spacing: 0.1em; margin: 0; text-transform: uppercase; }
 .fallBreakNotice strong { font-family: var(--font-display); font-size: clamp(1.2rem, 2.6vw, 1.8rem); font-weight: 400; line-height: 1; text-transform: uppercase; }

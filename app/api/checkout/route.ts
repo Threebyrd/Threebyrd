@@ -26,7 +26,7 @@ export async function POST(request: Request) {
 
   const environmentOrdersOpen = process.env.ORDERS_OPEN?.trim().toLowerCase() !== "false";
   if (!ORDERS_OPEN || !environmentOrdersOpen) {
-    return Response.json({ error: "Checkout is temporarily unavailable. Please try again later." }, withCheckoutCors(request, { status: 503 }));
+    return Response.json({ error: "Orders are currently paused. Please check back soon." }, withCheckoutCors(request, { status: 503 }));
   }
 
   const cutoff = getCurrentOrderWindowCutoff(new Date());

@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState, useSyncExternalStore } from "react";
+import { ORDERS_OPEN } from "../order-config";
 
 // The public site should expose the live weekly-plan entry point by default.
 // Set NEXT_PUBLIC_WEEKLY_ENABLED=false only for an intentionally old/isolated preview.
@@ -46,7 +47,7 @@ export default function WeeklyPlanMode() {
         <li>Change meals and sauces anytime before that week’s cutoff.</li>
         <li>Sign up for weekly meals: get one free box of any size with your first delivery and save 5% on your weekly meal orders.</li>
       </ul>
-      <p className="weeklyModeCutoff">Next weekly-plan cutoff: <b>{deadline}</b>.</p>
+      <p className="weeklyModeCutoff">{ORDERS_OPEN ? <>Next weekly-plan cutoff: <b>{deadline}</b>.</> : <b>Order window currently paused.</b>}</p>
       <a href={`${WEEKLY_PRODUCTION_ORIGIN}/my-plan`}>Already subscribed? Manage my plan →</a>
     </div>}
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { formatBusinessDateTime, getDeliveryDayForCutoff } from "../order-config";
+import { formatBusinessDateTime, getDeliveryDayForCutoff, ORDERS_OPEN } from "../order-config";
 
 type CutoffNoticeProps = {
   initialCutoffIso: string;
@@ -20,6 +20,10 @@ export default function CutoffNotice({ initialCutoffIso }: CutoffNoticeProps) {
     const timer = window.setInterval(update, 1000);
     return () => window.clearInterval(timer);
   }, [cutoff]);
+
+  if (!ORDERS_OPEN) {
+    return <p className="footerCutoff">Order window currently paused</p>;
+  }
 
   return <p className="footerCutoff">{closed ? `Orders closed ${formatBusinessDateTime(cutoff)}` : `Next order cutoff ${formatBusinessDateTime(cutoff)}`} · cook + delivery {getDeliveryDayForCutoff(cutoff)}</p>;
 }

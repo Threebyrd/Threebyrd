@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import {
   formatBusinessDateTime,
   getDeliveryDayForCutoff,
+  ORDERS_OPEN,
 } from "../order-config";
 
 type CountdownProps = {
@@ -51,6 +52,14 @@ export default function Countdown({ initialCutoffIso }: CountdownProps) {
   const statusLabel = "Next order cutoff";
   const delivery = getDeliveryDayForCutoff(state.cutoff);
   const closed = state.now >= state.cutoff.getTime();
+
+  if (!ORDERS_OPEN) {
+    return (
+      <div className="summaryCountdown" aria-atomic="true" aria-live="polite">
+        <p className="summaryCountdownRemaining" aria-label="Order window currently paused">Order window currently paused</p>
+      </div>
+    );
+  }
 
   return (
     <div className="summaryCountdown" aria-atomic="true" aria-live="polite">
